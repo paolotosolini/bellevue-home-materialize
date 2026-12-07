@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+
+# private / local-only
+Reference/
+out/
+Spec.md
+.claude/
+
+# environments and build outputs
+align/.venv/
+viewer/node_modules/
+viewer/dist/
+viewer/public/mediapipe/

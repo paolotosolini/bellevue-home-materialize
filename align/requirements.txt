@@ -1,0 +1,6 @@
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+open3d==0.20.0
+# open3d 0.20 macOS wheel links Homebrew libusb; setup_env.sh relinks it to this copy
+libusb-package==1.0.30.1

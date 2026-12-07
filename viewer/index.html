@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bellevue Home — materialize</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="splash">
+  <div id="loading">
+    <div class="panel">
+      <div class="title">Bellevue Home</div>
+      <div class="sub">Walk through the empty house, then make the staging materialize around you.</div>
+
+      <div class="steps">
+        <div class="step" id="stepEmpty"><i></i>Empty house <b>0%</b></div>
+        <div class="step" id="stepStaged"><i></i>Staged house <b>0%</b></div>
+        <div class="step" id="stepDetail"><i></i>Preparing detail</div>
+      </div>
+      <div class="bar"><div id="loadBar"></div></div>
+
+      <div class="warmup">
+        <div class="lead">While it loads, learn the three moves.</div>
+        <button id="camBtn">Turn on camera</button>
+        <div class="cards">
+          <div class="gcard" id="gWalk"><div class="icon">✋&#8202;✋</div><div>Both hands open</div><small>walk forward</small></div>
+          <div class="gcard" id="gTurn"><div class="icon">✊&#8202;✋</div><div>One fist, one open</div><small>turn toward the open hand</small></div>
+          <div class="gcard" id="gThumb"><div class="icon">👍</div><div>Hold a thumbs up</div><small>switch empty ↔ staged</small></div>
+        </div>
+        <small class="kbd">No camera? Keyboard works too: ↑/W walk · ←/→ turn · Space switch</small>
+      </div>
+
+      <button id="enterBtn" disabled>Loading…</button>
+      <div id="splashNote" class="note">Scans are ~190 MB, so this can take a moment.</div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="mode"><span id="modeLabel">EMPTY</span></div>
+    <div id="status">Keyboard: ↑/W walk · ←/→ turn · drag to turn · Space materialize · R/F eye height · H hands</div>
+  </div>
+
+  <div id="cam" class="hidden">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay" width="320" height="240"></canvas>
+    <div id="gesture">…</div>
+  </div>
+
+  <svg id="arm" viewBox="0 0 100 100" class="hidden">
+    <circle cx="50" cy="50" r="40" class="track" />
+    <circle cx="50" cy="50" r="40" class="fill" id="armFill" />
+  </svg>
+
+  <div id="help">
+    <button id="handBtn">Enable hand control</button>
+    <details>
+      <summary>Gestures</summary>
+      <ul>
+        <li>Keep <b>both hands</b> in view to move</li>
+        <li><b>Both open</b>: walk forward</li>
+        <li><b>Left fist + right open</b>: turn right · <b>left open + right fist</b>: turn left</li>
+        <li><b>Both fists</b> or hands down: stand still</li>
+        <li><b>Thumbs up</b> (hold): switch staged ↔ empty</li>
+      </ul>
+    </details>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
