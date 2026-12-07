@@ -12,3 +12,4 @@ align/.venv/
 viewer/node_modules/
 viewer/dist/
 viewer/public/mediapipe/
+viewer/bake/

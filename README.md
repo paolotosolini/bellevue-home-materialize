@@ -28,7 +28,7 @@ recognises it.
 Keyboard works too: **↑/W** walk · **←/→** turn · drag to turn · double-click to glide ·
 **Space** switch · **R/F** eye height · **H** hand control on/off.
 
-Use a desktop browser with WebGL2 (Chrome recommended). The scans are about 190 MB, so the first
+Use a desktop browser with WebGL2 (Chrome recommended). The scans are about 195 MB, so the first
 load takes a moment.
 
 ## Run locally
@@ -51,8 +51,11 @@ npm run dev        # http://localhost:5180
 4. **Check:** median wall offset 0.34 cm, floor/ceiling offset 0.37 cm, floor normal within
    0.06°.
 5. **Prepare for the web:** crop both scans to the house, write them as
-   [SPZ](https://github.com/nianticlabs/spz) with our own encoder, and slim the staged scan to
-   its 6M most visible splats (`slim_scans.py`).
+   [SPZ](https://github.com/nianticlabs/spz) with our own encoder, and keep each scan's ~4.8M
+   most visible splats (`slim_scans.py`).
+6. **Bake the level of detail:** `viewer/bake-lod.html` builds Spark's LoD tree once and saves
+   it inside the SPZ files, so visitors' browsers don't spend ~10 s building it at load (see the
+   comment at the top of that file for the steps).
 
 `viewer/make_scene.py` builds `scene.json`, which holds:
 

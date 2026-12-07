@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  Dev-only tool: bakes the level-of-detail tree into the shipped scans so visitors don't build it.
+  1. align/.venv/bin/python align/slim_scans.py      (writes viewer/bake/*_base.spz)
+  2. node viewer/scripts/save-server.mjs              (receives the baked files)
+  3. npm run dev, open http://localhost:5180/bake-lod.html
+  The baked files land in viewer/public/scans/{empty,staged}_house.spz (Spark Tiny LoD, base 1.5).
+-->
+<html lang="en">
+<head><meta charset="utf-8" /><title>Bake LoD</title></head>
+<body style="font: 14px monospace; background: #111; color: #ddd">
+<pre id="log"></pre>
+<script type="module">
+import { SplatMesh, writeSpz } from "@sparkjsdev/spark";
+const log = (s) => { document.getElementById("log").textContent += s + "\n"; console.log(s); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+for (const name of ["empty", "staged"]) {
+  const t0 = performance.now();
+  log(`${name}: loading + building LoD …`);
+  const mesh = new SplatMesh({ url: `/bake/${name}_base.spz`, lod: true });
+  await mesh.initialized;
+  while (!mesh.packedSplats?.lodSplats) await sleep(200);
+  const lod = mesh.packedSplats.lodSplats;
+  log(`  ${lod.numSplats.toLocaleString()} splats with LoD in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  const { fileBytes: bytes } = await writeSpz(lod, { maxSh: 0 });
+  const res = await fetch(`http://127.0.0.1:5199/save/${name}_house.spz`, { method: "POST", body: bytes });
+  log(`  saved ${name}_house.spz: ${(Number(await res.text()) / 1e6).toFixed(1)} MB`);
+  mesh.dispose?.();
+}
+log("done");
+window.bakeDone = true;
+</script>
+</body>
+</html>

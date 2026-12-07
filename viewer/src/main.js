@@ -63,7 +63,7 @@ for (const name of ["empty", "staged"]) {
   const r = makeRevealModifier(U);
   const mesh = new SplatMesh({
     url: BASE + cfg.scans[name],
-    lod: qs.get("lod") !== "0", // ?lod=0 renders every splat
+    lod: true, // the files carry a precomputed LoD tree (bake-lod.html), so nothing is built here
     objectModifier: r.modifier,
     onProgress: (e) => { if (e.total) { progress[name] = e.loaded / e.total; showProgress(); } },
   });
