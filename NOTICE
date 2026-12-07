@@ -1,0 +1,8 @@
+Licensing notes for this repository
+
+The MIT license in LICENSE covers the source code only.
+
+- viewer/public/scans/ (the house scans): all rights reserved. You can view them as part of
+  the demo, but they're not licensed for reuse.
+- viewer/public/models/hand_landmarker.task: MediaPipe hand landmarker model, (c) Google,
+  licensed under Apache 2.0.

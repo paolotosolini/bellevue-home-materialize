@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Scope: this license covers the source code in this repository. It does not cover
-the house scans in viewer/public/scans/ (all rights reserved; viewable as part of
-the demo, not licensed for reuse), nor the MediaPipe hand landmarker model in
-viewer/public/models/, which is licensed separately by Google under Apache 2.0.
