@@ -1,4 +1,4 @@
-// Dev-only receiver for bake-lod.html: POST /save/<name>.spz writes the body to public/scans/<name>.spz.
+// Dev-only receiver for bake-lod.html: POST /save/<file> writes the body to public/scans/<file>.
 // Listens on 127.0.0.1 only. Run: node viewer/scripts/save-server.mjs
 import http from "node:http";
 import { writeFileSync } from "node:fs";
@@ -7,7 +7,7 @@ http.createServer((req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   if (req.method === "OPTIONS") return res.end();
-  const m = req.url.match(/^\/save\/(\w+\.spz)$/);
+  const m = req.url.match(/^\/save\/(\w+(?:\.\w+)*)$/); // a plain file name, no paths
   if (req.method !== "POST" || !m) { res.statusCode = 404; return res.end(); }
   const chunks = [];
   req.on("data", (c) => chunks.push(c));

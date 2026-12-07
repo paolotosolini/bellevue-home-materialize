@@ -1,0 +1,16 @@
+{
+  "empty": {
+    "bytes": 121227260,
+    "parts": [
+      "empty_house.spz.0",
+      "empty_house.spz.1"
+    ]
+  },
+  "staged": {
+    "bytes": 122545578,
+    "parts": [
+      "staged_house.spz.0",
+      "staged_house.spz.1"
+    ]
+  }
+}

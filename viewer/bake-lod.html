@@ -4,7 +4,9 @@
   1. align/.venv/bin/python align/slim_scans.py      (writes viewer/bake/*_base.spz)
   2. node viewer/scripts/save-server.mjs              (receives the baked files)
   3. npm run dev, open http://localhost:5180/bake-lod.html
-  The baked files land in viewer/public/scans/{empty,staged}_house.spz (Spark Tiny LoD, base 1.5).
+  Output in viewer/public/scans/: <name>_house.spz.0, .1, … (one SPZ with Spark's Tiny LoD, base
+  1.5, cut into parts under GitHub's 100 MB file limit) and lod.json listing the parts. The
+  viewer streams the parts back together.
 -->
 <html lang="en">
 <head><meta charset="utf-8" /><title>Bake LoD</title></head>
@@ -12,9 +14,15 @@
 <pre id="log"></pre>
 <script type="module">
 import { SplatMesh, writeSpz } from "@sparkjsdev/spark";
+const PART = 90e6; // bytes per part, safely under GitHub's 100 MiB limit
 const log = (s) => { document.getElementById("log").textContent += s + "\n"; console.log(s); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const save = async (file, body) => {
+  const res = await fetch(`http://127.0.0.1:5199/save/${file}`, { method: "POST", body });
+  if (!res.ok) throw new Error(`save ${file}: ${res.status}`);
+};
 
+const manifest = {};
 for (const name of ["empty", "staged"]) {
   const t0 = performance.now();
   log(`${name}: loading + building LoD …`);
@@ -23,11 +31,19 @@ for (const name of ["empty", "staged"]) {
   while (!mesh.packedSplats?.lodSplats) await sleep(200);
   const lod = mesh.packedSplats.lodSplats;
   log(`  ${lod.numSplats.toLocaleString()} splats with LoD in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
-  const { fileBytes: bytes } = await writeSpz(lod, { maxSh: 0 });
-  const res = await fetch(`http://127.0.0.1:5199/save/${name}_house.spz`, { method: "POST", body: bytes });
-  log(`  saved ${name}_house.spz: ${(Number(await res.text()) / 1e6).toFixed(1)} MB`);
+  const { fileBytes } = await writeSpz(lod, { maxSh: 0 });
+  const n = Math.ceil(fileBytes.length / PART), size = Math.ceil(fileBytes.length / n);
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    const file = `${name}_house.spz.${i}`;
+    await save(file, fileBytes.subarray(i * size, (i + 1) * size));
+    parts.push(file);
+  }
+  manifest[name] = { bytes: fileBytes.length, parts };
+  log(`  saved ${(fileBytes.length / 1e6).toFixed(1)} MB in ${n} part(s)`);
   mesh.dispose?.();
 }
+await save("lod.json", JSON.stringify(manifest, null, 2) + "\n");
 log("done");
 window.bakeDone = true;
 </script>

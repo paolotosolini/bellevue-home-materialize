@@ -6,7 +6,9 @@ import { GestureInterpreter, startHandTracking } from "./gestures.js";
 const $ = (id) => document.getElementById(id);
 // all assets resolve against the page's base (works at / in dev and /<repo>/ on GitHub Pages)
 const BASE = new URL(import.meta.env.BASE_URL, location.href).href;
-const cfg = await (await fetch(BASE + "scene.json")).json();
+const [cfg, lodFiles] = await Promise.all(
+  ["scene.json", "scans/lod.json"].map(async (f) => (await fetch(BASE + f)).json()),
+);
 let splash = true; // the loading/tutorial screen is up: gestures are recognised but don't move you
 
 // ------------------------------------------------------------------ renderer / scene
@@ -59,13 +61,37 @@ function showProgress() {
   $("stepDetail").classList.toggle("done", ready);
   $("loadBar").style.width = `${Math.round(((progress.empty + progress.staged) / 2) * 85 + (ready ? 15 : 0))}%`;
 }
+// each scan is one SPZ with a precomputed LoD tree (bake-lod.html), cut into parts to fit GitHub's
+// file limit: fetch the parts one after another and stream them into Spark as a single file
+function partsStream({ parts }, onBytes) {
+  let next = 0, reader = null;
+  return new ReadableStream({
+    async pull(ctrl) {
+      for (;;) {
+        if (!reader) {
+          if (next >= parts.length) return ctrl.close();
+          const res = await fetch(BASE + "scans/" + parts[next++]);
+          if (!res.ok) throw new Error(`${parts[next - 1]}: HTTP ${res.status}`);
+          reader = res.body.getReader();
+        }
+        const { done, value } = await reader.read();
+        if (done) { reader = null; continue; }
+        onBytes(value.length);
+        return ctrl.enqueue(value);
+      }
+    },
+  });
+}
 for (const name of ["empty", "staged"]) {
   const r = makeRevealModifier(U);
+  const file = lodFiles[name];
+  let got = 0;
   const mesh = new SplatMesh({
-    url: BASE + cfg.scans[name],
-    lod: true, // the files carry a precomputed LoD tree (bake-lod.html), so nothing is built here
+    stream: partsStream(file, (n) => { got += n; progress[name] = got / file.bytes; showProgress(); }),
+    streamLength: file.bytes,
+    fileType: "spz",
+    lod: true, // uses the tree in the file: nothing is built here
     objectModifier: r.modifier,
-    onProgress: (e) => { if (e.total) { progress[name] = e.loaded / e.total; showProgress(); } },
   });
   mesh.visible = false;
   group.add(mesh);
