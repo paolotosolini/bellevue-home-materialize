@@ -76,3 +76,8 @@ are not included in this repository.
 - [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe) hand landmarker (model:
   `viewer/public/models/hand_landmarker.task`, Apache 2.0, © Google)
 - Built with [Claude Code](https://claude.com/claude-code)
+
+## License
+
+The code is [MIT](LICENSE). The house scans in `viewer/public/scans/` are not covered by it:
+all rights reserved. You can view them in the demo, but they're not licensed for reuse.
